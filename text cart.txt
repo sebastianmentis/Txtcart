@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello Juan, Sebastian Here!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF3FD;
+    --panel:#FFFFFF;
+    --ink:#152238;
+    --ink-soft:#5B6B84;
+    --ink-faint:#8FA0B8;
+    --blue-1:#1E6FE0;
+    --blue-2:#0B3E91;
+    --blue-3:#3A8DEA;
+    --blue-4:#5FA8F0;
+    --blue-5:#7BC0F5;
+    --blue-6:#A9D8FB;
+    --blue-light:#DDEBFC;
+    --line:#E3ECF7;
+    --track-bg:#E2E8F0;
+    --accent-warm:#F2A65A;
+    --shadow:0 10px 28px rgba(21,34,56,0.07);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{
+    background:
+      radial-gradient(1000px 560px at 100% -10%, rgba(30,111,224,0.12), transparent 60%),
+      radial-gradient(700px 420px at -10% 100%, rgba(58,141,234,0.08), transparent 55%),
+      radial-gradient(500px 300px at 50% 50%, rgba(169,216,251,0.06), transparent 70%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    padding:32px 16px 70px;
+  }
+  .board{ max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:20px; position:relative; }
+
+  .head{
+    background:linear-gradient(135deg,#FFFFFF,#F0F7FF);
+    border-radius:20px; padding:34px 34px 30px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .head::after{
+    content:''; position:absolute; right:-60px; top:-60px; width:240px; height:240px; border-radius:50%;
+    background:radial-gradient(circle, rgba(58,141,234,0.16), rgba(95,168,240,0.06) 50%, transparent 70%);
+  }
+  .kicker{
+    font-family:'Space Grotesk', sans-serif; font-size:12.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--blue-1); margin-bottom:12px; font-weight:600;
+    display:flex; align-items:center; gap:10px;
+  }
+  .kicker::before{ content:''; width:26px; height:1.5px; background:var(--blue-1); }
+  .head h1{ font-family:'Space Grotesk', sans-serif; font-size:clamp(28px,4vw,36px); font-weight:700; letter-spacing:-.02em; }
+  .head p{ margin-top:12px; font-size:15px; color:var(--ink-soft); max-width:62ch; line-height:1.55; }
+
+  .card{
+    background:var(--panel); border-radius:18px; padding:26px 28px 24px;
+    box-shadow:var(--shadow); border:1px solid var(--line);
+  }
+  .card h2{ font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; }
+  .card .sub{ font-size:12.5px; color:var(--ink-faint); margin-top:3px; margin-bottom:22px; }
+
+  .tier{ margin-bottom:26px; }
+  .tier:last-child{ margin-bottom:0; }
+  .tier-label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-faint); font-weight:600; margin-bottom:13px; }
+
+  .tool-row{ display:flex; align-items:center; gap:12px; margin-bottom:13px; }
+  .tool-row:last-child{ margin-bottom:0; }
+  .tool-name{ width:104px; font-size:13.5px; font-weight:600; flex-shrink:0; }
+  
+  .tool-track{ 
+    flex:1; 
+    height:14px; 
+    border-radius:7px; 
+    background: var(--track-bg); 
+    overflow:hidden; 
+    position: relative;
+  }
+  
+  .tool-fill{ 
+    height:100%; 
+    border-radius:7px; 
+    width: 0%; 
+    background:linear-gradient(90deg,var(--blue-3),var(--blue-2)); 
+    box-shadow:0 0 8px rgba(58,141,234,0.25); 
+    /* Duración lenta de 5.6 segundos */
+    transition: width 5.6s cubic-bezier(0.25, 1, 0.5, 1); 
+  }
+  .tool-fill.mid{ background:linear-gradient(90deg,var(--blue-4),var(--blue-1)); }
+  .tool-fill.low{ background:linear-gradient(90deg,var(--blue-5),var(--blue-4)); }
+
+  .tool-pct{ width:42px; text-align:right; font-size:12.5px; color:var(--ink-soft); font-family:'Space Grotesk',sans-serif; font-weight:600; }
+  .tool-focus{ font-size:11.5px; color:var(--ink-faint); margin:-4px 0 14px 116px; font-style:italic; line-height:1.4; }
+
+  .kpi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media (max-width:820px){ .kpi-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:520px){ .kpi-grid{ grid-template-columns:1fr; } }
+
+  .kpi-tile{
+    background:linear-gradient(160deg,#FFFFFF,#F0F7FF); border:1px solid var(--line); border-radius:14px; padding:20px 16px 16px;
+    text-align:center; transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .kpi-tile:hover{ transform:translateY(-6px); box-shadow:0 16px 32px rgba(11,62,145,0.12); }
+  .kpi-tile .name{ font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:14px; }
+
+  .ring{ position:relative; width:92px; height:92px; margin:0 auto 10px; }
+  .ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring circle{ fill:none; stroke-width:3.4; }
+  .ring .track{ stroke:var(--line); }
+  .ring .fill{ stroke:url(#ringGrad); stroke-linecap:round; stroke-dasharray:100 100; stroke-dashoffset:100; transition:stroke-dashoffset 5.6s cubic-bezier(0.25, 1, 0.5, 1); }
+  .ring .num{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:var(--ink);
+  }
+  .kpi-tile .desc{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; }
+
+  .kpi-tile.volume .num-solo{
+    font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:700;
+    background:linear-gradient(135deg,var(--blue-3),var(--blue-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    margin:14px 0 10px; height:44px; display:flex; align-items:center; justify-content:center;
+  }
+
+  .aht-tile{ grid-column:1 / -1; background:linear-gradient(160deg,#FFFFFF,#F0F7FF); border:1px solid var(--line); border-radius:14px; padding:20px 22px 18px; }
+  .aht-tile .name{ font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:16px; text-align:center; }
+  .aht-split{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  @media (max-width:560px){ .aht-split{ grid-template-columns:1fr; } }
+  .aht-half{ text-align:center; }
+  .aht-half .val{ font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; background:linear-gradient(135deg,var(--blue-3),var(--blue-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .aht-half .lbl{ font-size:11.5px; color:var(--ink-faint); margin-top:4px; margin-bottom:10px; }
+  
+  .bench-track{ height:8px; border-radius:4px; background:var(--track-bg); position:relative; overflow: hidden; }
+  .bench-fill{ height:100%; border-radius:4px; background:linear-gradient(90deg,var(--blue-3),var(--blue-2)); width:0%; transition:width 5.6s cubic-bezier(0.25, 1, 0.5, 1); }
+  .bench-note{ font-size:10.5px; color:var(--ink-faint); margin-top:6px; }
+
+  .signoff{ text-align:center; padding:20px 20px 10px; position:relative; }
+  .signoff .hand{
+    font-family:'Caveat', cursive; font-size:28px; color:var(--blue-1);
+    transform:rotate(-0.6deg); display:inline-block;
+  }
+
+  .print-btn{
+    position:absolute; top:24px; right:24px; z-index:2;
+    display:flex; align-items:center; gap:7px;
+    background:var(--panel); border:1px solid var(--line); color:var(--blue-1);
+    font-family:'Space Grotesk',sans-serif; font-size:12.5px; font-weight:600;
+    padding:9px 14px; border-radius:10px; cursor:pointer; box-shadow:0 6px 14px rgba(21,34,56,0.08);
+  }
+
+  .lang-row{ display:flex; gap:34px; flex-wrap:wrap; }
+  .lang{ min-width:170px; flex:1; }
+  .lang .top{ display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:8px; }
+  .lang .top .name{ font-weight:600; color:var(--ink); }
+  .lang .top .lvl{ color:var(--ink-faint); font-family:'Space Grotesk',sans-serif; font-weight:600; }
+  .lang .tool-track{ height:10px; }
+
+  .cta{
+    background:linear-gradient(135deg,var(--blue-2),var(--blue-3),var(--blue-1));
+    border-radius:18px; padding:36px 30px; text-align:center; box-shadow:var(--shadow); color:#fff;
+    position: relative; overflow: hidden;
+  }
+  .cta h2{ font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; position: relative; z-index: 2; }
+
+  /* Estrellas Animadas */
+  .floating-star {
+    position: absolute;
+    color: #F2A65A;
+    animation: starFloat 3.5s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .floating-star.blue-star { color: #7BC0F5; }
+  @keyframes starFloat {
+    0% { transform: translateY(0px) scale(0.9) rotate(0deg); opacity: 0.7; }
+    50% { transform: translateY(-6px) scale(1.15) rotate(15deg); opacity: 1; text-shadow: 0 0 10px rgba(242,166,90,0.6); }
+    100% { transform: translateY(4px) scale(1) rotate(-10deg); opacity: 0.8; }
+  }
+
+  .head .star-1 { top: 20px; left: 28px; font-size: 20px; animation-delay: 0s; }
+  .head .star-2 { top: 35px; right: 170px; font-size: 16px; animation-delay: 1.2s; }
+  .head .star-3 { bottom: 15px; left: 48%; font-size: 14px; animation-delay: 2.4s; }
+
+  .cta .star-4 { top: 12px; left: 35px; font-size: 22px; animation-delay: 0.5s; }
+  .cta .star-5 { bottom: 10px; right: 45px; font-size: 18px; animation-delay: 1.8s; }
+  .signoff .star-6 { top: 2px; right: 38%; font-size: 16px; animation-delay: 1s; }
+
+  @media print{ .print-btn, .floating-star{ display:none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;"><defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3A8DEA"/><stop offset="100%" stop-color="#0B3E91"/></linearGradient></defs></svg>
+<div class="board">
+
+  <div class="head">
+    <span class="floating-star star-1">✦</span>
+    <span class="floating-star blue-star star-2">✧</span>
+    <span class="floating-star star-3">✦</span>
+
+    <button class="print-btn" onclick="window.print()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6v-7z"/></svg>
+      Save as PDF
+    </button>
+    <div class="kicker">Quick Overview</div>
+    <h1>Hello Juan, Sebastian Here!</h1>
+    <p>I wanted to thank you again for today's interview. It really got me thinking, and I didn't want to leave without clarifying some things I could have answered better. Thank you.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tools I Use Most</h2>
+    <div class="sub">Grouped by how often they show up in my day-to-day</div>
+
+    <div class="tier">
+      <div class="tier-label">Daily drivers</div>
+      <div class="tool-row"><div class="tool-name">Zendesk</div><div class="tool-track"><div class="tool-fill" data-w="78"></div></div><div class="tool-pct">78%</div></div>
+      <div class="tool-row"><div class="tool-name">HubSpot</div><div class="tool-track"><div class="tool-fill" data-w="75"></div></div><div class="tool-pct">75%</div></div>
+      <div class="tool-row"><div class="tool-name">Kustomer</div><div class="tool-track"><div class="tool-fill" data-w="76"></div></div><div class="tool-pct">76%</div></div>
+      <div class="tool-row"><div class="tool-name">Stripe</div><div class="tool-track"><div class="tool-fill" data-w="72"></div></div><div class="tool-pct">72%</div></div>
+      <div class="tool-row"><div class="tool-name">Trello</div><div class="tool-track"><div class="tool-fill" data-w="74"></div></div><div class="tool-pct">74%</div></div>
+      <div class="tool-row"><div class="tool-name">Notion</div><div class="tool-track"><div class="tool-fill" data-w="70"></div></div><div class="tool-pct">70%</div></div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-label">Automation &amp; workflows</div>
+      <div class="tool-row"><div class="tool-name">N8N / Zapier</div><div class="tool-track"><div class="tool-fill mid" data-w="65"></div></div><div class="tool-pct">65%</div></div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-label">Also familiar with</div>
+      <div class="tool-row"><div class="tool-name">SendGrid</div><div class="tool-track"><div class="tool-fill low" data-w="35"></div></div><div class="tool-pct">35%</div></div>
+      <div class="tool-row"><div class="tool-name">Klaviyo</div><div class="tool-track"><div class="tool-fill low" data-w="20"></div></div><div class="tool-pct">20%</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Web Platform Proficiency</h2>
+    <div class="sub">How I utilize different web platforms in professional environments.</div>
+
+    <div class="tier">
+      <div class="tool-row"><div class="tool-name">WordPress</div><div class="tool-track"><div class="tool-fill" data-w="80"></div></div><div class="tool-pct">80%</div></div>
+      <div class="tool-focus">Core focus: Sales, Plugin Management, Workflows, Invoicing[cite: 1]</div>
+
+      <div class="tool-row"><div class="tool-name">Wix</div><div class="tool-track"><div class="tool-fill mid" data-w="60"></div></div><div class="tool-pct">60%</div></div>
+      <div class="tool-focus">Core focus: Website Elaboration, Sales, Organization, Content Updates[cite: 1]</div>
+
+      <div class="tool-row"><div class="tool-name">Shopify</div><div class="tool-track"><div class="tool-fill low" data-w="50"></div></div><div class="tool-pct">50%</div></div>
+      <div class="tool-focus">Core focus: Sales, Order Management, Invoice Management[cite: 1]</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Performance Averages</h2>
+    <div class="sub">General averages across the roles I've worked in</div>
+
+    <div class="kpi-grid">
+      <div class="kpi-tile">
+        <div class="name">CSAT</div>
+        <div class="ring">
+          <svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9"/><circle class="fill" cx="18" cy="18" r="15.9" data-v="97"/></svg>
+          <div class="num" data-count="97">0%</div>
+        </div>
+        <div class="desc">Customer satisfaction</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="name">FCR</div>
+        <div class="ring">
+          <svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9"/><circle class="fill" cx="18" cy="18" r="15.9" data-v="84"/></svg>
+          <div class="num" data-count="84">0%</div>
+        </div>
+        <div class="desc">First contact resolution</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="name">SLA Compliance</div>
+        <div class="ring">
+          <svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9"/><circle class="fill" cx="18" cy="18" r="15.9" data-v="89"/></svg>
+          <div class="num" data-count="89">0%</div>
+        </div>
+        <div class="desc">Response &amp; resolution targets met</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="name">Quality Score</div>
+        <div class="ring">
+          <svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9"/><circle class="fill" cx="18" cy="18" r="15.9" data-v="96"/></svg>
+          <div class="num" data-count="96">0%</div>
+        </div>
+        <div class="desc">Accuracy &amp; policy adherence</div>
+      </div>
+
+      <div class="kpi-tile volume">
+        <div class="name">Daily Volume</div>
+        <div class="num-solo" data-count="120" data-suffix="">0</div>
+        <div class="desc">Cases handled per day</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="name">Career Span</div>
+        <div class="ring">
+          <svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9"/><circle class="fill" cx="18" cy="18" r="15.9" data-v="70"/></svg>
+          <div class="num" data-count="3.5" data-decimal="1">0</div>
+        </div>
+        <div class="desc">Years with US-based teams (of 5 total)</div>
+      </div>
+
+      <div class="aht-tile">
+        <div class="name">Average Handle Time</div>
+        <div class="aht-split">
+          <div class="aht-half">
+            <div class="val" data-count="1" data-suffix=" min">0</div>
+            <div class="lbl">Simple cases — billing, quick questions</div>
+            <div class="bench-track"><div class="bench-fill" data-w="17"></div></div>
+            <div class="bench-note">vs. ~6 min industry average</div>
+          </div>
+          <div class="aht-half">
+            <div class="val" data-count="9" data-suffix=" min">0</div>
+            <div class="lbl">Complex cases — follow-ups, troubleshooting</div>
+            <div class="bench-track"><div class="bench-fill" data-w="95"></div></div>
+            <div class="bench-note">within the 8–10 min technical-support range</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Languages</h2>
+    <div class="sub">Multi-market support coverage</div>
+    <div class="lang-row">
+      <div class="lang">
+        <div class="top"><span class="name">Spanish</span><span class="lvl">Native</span></div>
+        <div class="tool-track"><div class="tool-fill" data-w="100"></div></div>
+      </div>
+      <div class="lang">
+        <div class="top"><span class="name">English</span><span class="lvl">C1</span></div>
+        <div class="tool-track"><div class="tool-fill mid" data-w="85"></div></div>
+      </div>
+      <div class="lang">
+        <div class="top"><span class="name">Portuguese</span><span class="lvl">B1+</span></div>
+        <div class="tool-track"><div class="tool-fill low" data-w="55"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <span class="floating-star star-4">✦</span>
+    <span class="floating-star blue-star star-5">✧</span>
+    <h2>Thank you very much, see you soon.</h2>
+  </div>
+
+  <div class="signoff">
+    <span class="floating-star star-6">✦</span>
+    <span class="hand">— Sebastián</span>
+  </div>
+
+</div>
+
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      // Animar barras de herramientas y benchmarks
+      document.querySelectorAll('.tool-fill, .bench-fill').forEach(bar => {
+        const targetWidth = bar.getAttribute('data-w');
+        bar.style.width = targetWidth + '%';
+      });
+
+      // Animar anillos de KPI
+      document.querySelectorAll('.ring .fill').forEach(ring => {
+        const val = parseFloat(ring.getAttribute('data-v'));
+        ring.style.strokeDashoffset = (100 - val).toString();
+      });
+
+      // Animar contadores numéricos (5.6 segundos de duración pausada)
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = parseFloat(el.getAttribute('data-count'));
+        const decimals = parseInt(el.getAttribute('data-decimal') || '0');
+        const suffix = el.getAttribute('data-suffix') || '';
+        const hasPct = el.textContent.includes('%');
+        
+        const start = performance.now();
+        const dur = 5600; 
+        
+        function tick(now){
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const val = target * eased;
+          let out = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toString();
+          if(hasPct) out += '%';
+          else out += suffix;
+          el.textContent = out;
+          if(p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, 200);
+  });
+</script>
+
+</body>
+</html>
